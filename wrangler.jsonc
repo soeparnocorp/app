@@ -20,7 +20,7 @@
 	],
     "routes": [
 		{
-			"pattern": "whoasked.soeparnocorp.web.id",
+			"pattern": "app.soeparnocorp.web.id",
 			"zone_name": "soeparnocorp.web.id"
 		}
 	],
