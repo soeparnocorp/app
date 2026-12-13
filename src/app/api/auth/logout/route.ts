@@ -5,5 +5,5 @@ export async function GET() {
   const cookieStore = await cookies();
   cookieStore.delete("session");
 
-  return NextResponse.redirect("https://whoasked.soeparnocorp.web.id/");
+  return NextResponse.redirect("https://app.soeparnocorp.web.id/");
 }
