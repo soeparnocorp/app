@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   const authUrl = new URL("https://auth.soeparnocorp.web.id/authorize");
   authUrl.searchParams.set("response_type", "code");
   authUrl.searchParams.set("client_id", "your-client-id");
-  authUrl.searchParams.set("redirect_uri", "https://whoasked.soeparnocorp.web.id/callback");
+  authUrl.searchParams.set("redirect_uri", "https://app.soeparnocorp.web.id/callback");
   authUrl.searchParams.set("code_challenge", challenge);
   authUrl.searchParams.set("code_challenge_method", "S256");
 
