@@ -1,13 +1,12 @@
-//
 'use client'
-
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { ArrowLeft, Bell, Brain, Camera, Chats, DotsThree, GearSix, List, LockKey, Moon, PencilSimple, Phone, SignOut, Trash, Translate, User } from '@phosphor-icons/react'
 import Privacy from './settings/Privacy'
 import Account from './settings/Account'
+import Call from './call/CreateCall'
 export type Session = { id: string; title: string }
-export type SidebarProps = { mobile?: boolean; sessions: Session[]; activeId: string; onSelect?: (id: string) => void; onNewChat?: () => void; onCollapse?: () => void; onExpand?: () => void; onOpenSettings?: () => void; onCloseMobile?: () => void; onDeleteSession?: (id: string) => void; onRenameSession?: (id: string, title: string) => void; settingsOpen?: boolean; onSettingsOpenChange?: (open: boolean) => void }
+export type SidebarProps = { mobile?: boolean; sessions: Session[]; activeId: string; onSelect?: (id: string) => void; onNewChat?: () => void; onCollapse?: () => void; onExpand?: () => void; onOpenSettings?: () => void; onCloseMobile?: () => void; onDeleteSession?: (id: string) => void; onRenameSession?: (id: string, title: string) => void; settingsOpen?: boolean; onSettingsOpenChange?: (open: boolean) => void; callOpen?: boolean; onCallOpenChange?: (open: boolean) => void }
 type GuardUser = { id: string; username?: string; yourname?: string; avatar?: string | null; props?: Record<string, any> }
 type AuthState = { loading: boolean; loggedIn: boolean; hasSession: boolean; code: string | null; user: GuardUser | null; lastChecked: string; source: string }
 const TOKEN_KEY = 'token'
@@ -149,11 +148,12 @@ export function SidebarSettings({ auth, profile, onClose, onRecheck, onLogout, o
     </div>
   )
 }
-export function Sidebar({ onNewChat, settingsOpen, onSettingsOpenChange }: SidebarProps) {
+export function Sidebar({ onNewChat, settingsOpen, onSettingsOpenChange, callOpen, onCallOpenChange }: SidebarProps) {
   const router = useRouter()
   const pathname = usePathname()
   const [auth, setAuth] = useState<AuthState>(() => toAuthState(getSession()))
   const [internalSettingsOpen, setInternalSettingsOpen] = useState(false)
+  const [internalCallOpen, setInternalCallOpen] = useState(false)
   const [profile, setProfile] = useState<{ avatar?: string | null; yourname?: string; username?: string } | null>(null)
   const refreshAuth = useCallback(() => { setAuth(toAuthState(getSession())) }, [])
   const handleLogout = useCallback(() => { broadcastLogout(); setAuth(toAuthState(null)) }, [])
@@ -177,12 +177,15 @@ export function Sidebar({ onNewChat, settingsOpen, onSettingsOpenChange }: Sideb
   const setSettingsOpen = (v: boolean) => { setInternalSettingsOpen(v); onSettingsOpenChange?.(v) }
   const handleToggleSettings = () => setSettingsOpen(!isSettingsOpen)
   const handleCloseSettings = () => setSettingsOpen(false)
-  const handleGoChat = () => { handleCloseSettings(); router.push('/') }
-  const handleGoCall = () => { handleCloseSettings(); router.push('/call') }
+  const isCallOpen = callOpen ?? internalCallOpen
+  const setCallOpen = (v: boolean) => { setInternalCallOpen(v); onCallOpenChange?.(v) }
+  const handleCloseCall = () => setCallOpen(false)
+  const handleGoChat = () => { handleCloseSettings(); handleCloseCall(); router.push('/') }
+  const handleGoCall = () => { handleCloseSettings(); setCallOpen(true) }
   const handleAvatar = () => { refreshAuth(); setSettingsOpen(!isSettingsOpen) }
   const avatarNode = auth.user?.avatar ? <img src={auth.user.avatar} alt={auth.user.yourname || auth.user.username || 'User'} className="w-full h-full object-cover" /> : <span>{auth.user?.yourname?.[0]?.toUpperCase() || auth.user?.username?.[0]?.toUpperCase() || '?'}</span>
   const isSettings = isSettingsOpen
-  const isCall = pathname === '/call' || pathname?.startsWith('/call')
+  const isCall = isCallOpen
   const isChat = !isSettings && !isCall
   return (
     <div className="flex h-full bg-ob-base-100 text-ob-base-300 max-md:block max-md:h-auto">
@@ -197,6 +200,11 @@ export function Sidebar({ onNewChat, settingsOpen, onSettingsOpenChange }: Sideb
       {isSettingsOpen && (
         <div className="shrink-0 h-full w-[30vw] min-w-[280px] max-w-[420px] bg-ob-base-100 border-r border-ob-border max-md:fixed max-md:inset-0 max-md:z-[60] max-md:w-full max-md:max-w-none max-md:border-r-0">
           <SidebarSettings auth={auth} profile={profile} onClose={handleCloseSettings} onRecheck={refreshAuth} onLogout={handleLogout} onDeleteAccount={handleDeleteAccount} />
+        </div>
+      )}
+      {isCallOpen && (
+        <div className="shrink-0 h-full w-[30vw] min-w-[280px] max-w-[420px] bg-ob-base-100 border-r border-ob-border max-md:fixed max-md:inset-0 max-md:z-[60] max-md:w-full max-md:max-w-none max-md:border-r-0">
+          <Call onClose={handleCloseCall} />
         </div>
       )}
       <div className="hidden max-md:flex fixed left-0 right-0 bottom-0 z-50 items-center justify-between h-16 px-4 pb-[env(safe-area-inset-bottom)] bg-ob-base-100 border-t border-ob-border">
