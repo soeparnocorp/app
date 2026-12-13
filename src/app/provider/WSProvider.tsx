@@ -2,11 +2,10 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 type WSMessage = { type: string; userId?: string; chatId?: string; message?: unknown }
-type WSContextValue = { isConnected: boolean; onlineUsers: string[]; userId: string | null; lastMessage: WSMessage | null }
-const WSContext = createContext<WSContextValue>({ isConnected: false, onlineUsers: [], userId: null, lastMessage: null })
+type WSContextValue = { isConnected: boolean; onlineUsers: string[]; userId: string | null; lastMessage: WSMessage | null; send: (msg: unknown) => void }
+const WSContext = createContext<WSContextValue>({ isConnected: false, onlineUsers: [], userId: null, lastMessage: null, send: () => {} })
 const TOKEN_KEY = 'token'
 const WS_URL = 'wss://auth.soeparnocorp.web.id/ws'
-
 function getToken() {
   if (typeof window === 'undefined') return null
   return localStorage.getItem(TOKEN_KEY)
@@ -39,6 +38,11 @@ export function WSProvider({ children }: { children: React.ReactNode }) {
     if (reconnectRef.current) {
       clearTimeout(reconnectRef.current)
       reconnectRef.current = null
+    }
+  }, [])
+  const send = useCallback((msg: unknown) => {
+    if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
+      try { socketRef.current.send(JSON.stringify(msg)) } catch {}
     }
   }, [])
   const disconnect = useCallback(() => {
@@ -92,6 +96,10 @@ export function WSProvider({ children }: { children: React.ReactNode }) {
           setLastMessage(data)
           window.dispatchEvent(new CustomEvent('whoasked-new-message', { detail: data }))
         }
+        if (data.type.startsWith('CALL_')) {
+          setLastMessage(data)
+          window.dispatchEvent(new CustomEvent('whoasked-call', { detail: data }))
+        }
       } catch {}
     }
     socket.onclose = () => {
@@ -128,7 +136,7 @@ export function WSProvider({ children }: { children: React.ReactNode }) {
       }
     }
   }, [connect, clearReconnect])
-  return <WSContext.Provider value={{ isConnected, onlineUsers, userId, lastMessage }}>{children}</WSContext.Provider>
+  return <WSContext.Provider value={{ isConnected, onlineUsers, userId, lastMessage, send }}>{children}</WSContext.Provider>
 }
 export function useWS() {
   return useContext(WSContext)
