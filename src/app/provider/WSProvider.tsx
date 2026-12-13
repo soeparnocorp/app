@@ -1,4 +1,3 @@
-//
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
@@ -7,6 +6,7 @@ type WSContextValue = { isConnected: boolean; onlineUsers: string[]; userId: str
 const WSContext = createContext<WSContextValue>({ isConnected: false, onlineUsers: [], userId: null, lastMessage: null })
 const TOKEN_KEY = 'token'
 const WS_URL = 'wss://auth.soeparnocorp.web.id/ws'
+
 function getToken() {
   if (typeof window === 'undefined') return null
   return localStorage.getItem(TOKEN_KEY)
@@ -68,12 +68,14 @@ export function WSProvider({ children }: { children: React.ReactNode }) {
     clearReconnect()
     const socket = new WebSocket(`${WS_URL}?token=${encodeURIComponent(token)}`)
     socketRef.current = socket
-    socket.onopen = () => {
+    socket.onopen = async () => {
       attemptRef.current = 0
       setIsConnected(true)
-      fetch('https://auth.soeparnocorp.web.id/users/online').then((res) => res.json()).then((data: { onlineUsers?: string[] }) => {
+      try {
+        const res = await fetch('https://auth.soeparnocorp.web.id/users/online')
+        const data = await res.json() as { onlineUsers?: string[] }
         if (Array.isArray(data.onlineUsers)) setOnlineUsers(data.onlineUsers)
-      }).catch(() => {})
+      } catch {}
     }
     socket.onmessage = (event) => {
       try {
