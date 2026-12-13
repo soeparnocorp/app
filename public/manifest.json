@@ -1,7 +1,7 @@
 {
-  "name": "WhoAsked App",
+  "name": "WhoAsked",
   "short_name": "WhoAsked",
-  "description": "WhoAsked connecting people",
+  "description": "WhoAsked",
   "id": "/?source=pwa",
   "start_url": "/?source=pwa",
   "display": "standalone",
