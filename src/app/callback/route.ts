@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
       body: new URLSearchParams({
         grant_type: "authorization_code",
         code,
-        redirect_uri: "https://whoasked.soeparnocorp.web.id/callback",
+        redirect_uri: "https://app.soeparnocorp.web.id/callback",
         client_id: "your-client-id",
         code_verifier: verifier,
       }),
