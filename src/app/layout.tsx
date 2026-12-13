@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ServiceWorkers from "@/components/ServiceWorkers";
 import Shield from "./Shield";
+import { WSProvider } from "./provider/WSProvider";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -41,9 +43,11 @@ export default function RootLayout({
       >
         <ServiceWorkers />
         <Shield>
-          <div className="flex h-dvh overflow-hidden bg-ob-base-100">
-            {children}
-          </div>
+          <WSProvider>
+            <div className="flex h-dvh overflow-hidden bg-ob-base-100">
+              {children}
+            </div>
+          </WSProvider>
         </Shield>
       </body>
     </html>
