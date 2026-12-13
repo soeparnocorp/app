@@ -6,7 +6,7 @@ import { ChatText, Phone, Heart, Globe, LockKey } from '@phosphor-icons/react/di
 import { REGIONS } from '@/context/Regional'
 
 const AUTH_URL = 'https://auth.soeparnocorp.web.id'
-const APP_URL = 'https://whoasked.soeparnocorp.web.id/'
+const APP_URL = 'https://app.soeparnocorp.web.id/'
 const MAIN_URL = 'https://soeparnocorp.web.id/'
 const TOKEN_KEY = 'token'
 const USERS = 'authentication'
