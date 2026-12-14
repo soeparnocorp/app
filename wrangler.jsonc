@@ -12,6 +12,17 @@
 		"binding": "ASSETS",
 		"directory": ".open-next/assets"
 	},
+    "unsafe": {
+    "bindings": [
+      {
+        "name": "LOGIN",
+        "type": "service",
+        "service": "auth",
+        "environment": "production",
+        "entrypoint": "Users"
+      }
+    ]
+  },
 	"r2_buckets": [
 		{
 			"binding": "USERS_ASSETS",
